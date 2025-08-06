@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { quranService } from '../services/quranService';
+import { firebaseQuran } from '../services/firebaseQuran';
 import { BookOpen, Search, Bookmark, Star, ArrowRight, Play } from 'lucide-react';
 
 const Home: React.FC = () => {
@@ -12,7 +12,7 @@ const Home: React.FC = () => {
   useEffect(() => {
     const fetchRandomAyah = async () => {
       try {
-        const ayah = await quranService.getRandomAyah();
+        const ayah = await firebaseQuran.getRandomAyah();
         setRandomAyah(ayah);
       } catch (error) {
         console.error('Error fetching random ayah:', error);

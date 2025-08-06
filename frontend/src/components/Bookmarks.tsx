@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { authService } from '../services/authService';
-import { quranService } from '../services/quranService';
+import { firebaseUser } from '../services/firebaseUser';
+import { firebaseQuran } from '../services/firebaseQuran';
 import { Bookmark, Trash2, ExternalLink, Calendar } from 'lucide-react';
 
 interface BookmarkWithDetails {

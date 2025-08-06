@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { quranService, Surah } from '../services/quranService';
+import { firebaseQuran, Surah } from '../services/firebaseQuran';
 import { Search, BookOpen } from 'lucide-react';
 
 const SurahList: React.FC = () => {
@@ -13,7 +13,7 @@ const SurahList: React.FC = () => {
   useEffect(() => {
     const fetchSurahs = async () => {
       try {
-        const data = await quranService.getAllSurahs();
+        const data = await firebaseQuran.getAllSurahs();
         setSurahs(data);
         setFilteredSurahs(data);
       } catch (error) {

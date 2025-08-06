@@ -1,28 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { authService } from '../services/authService';
+import { firebaseAuth, User } from '../services/firebaseAuth';
 
-interface User {
-  id: string;
-  email: string;
-  name: string;
-  role: string;
-  preferences: {
-    language: string;
-    theme: 'light' | 'dark';
-    fontSize: number;
-  };
-  bookmarks: Array<{
-    surah: number;
-    ayah: number;
-    timestamp: Date;
-  }>;
-  readingProgress: Array<{
-    surah: number;
-    ayah: number;
-    completed: boolean;
-    timestamp: Date;
-  }>;
-}
+
 
 interface AuthContextType {
   user: User | null;
@@ -49,39 +28,21 @@ interface AuthProviderProps {
 
 export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
-  const [token, setToken] = useState<string | null>(localStorage.getItem('token'));
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const initializeAuth = async () => {
-      if (token) {
-        try {
-          const userData = await authService.getCurrentUser(token);
-          setUser(userData);
-        } catch (error) {
-          console.error('Failed to get current user:', error);
-          localStorage.removeItem('token');
-          setToken(null);
-        }
-      }
+    const unsubscribe = firebaseAuth.onAuthStateChanged((user) => {
+      setUser(user);
       setLoading(false);
-    };
+    });
 
-    initializeAuth();
-  }, [token]);
+    return () => unsubscribe();
+  }, []);
 
   const login = async (email: string, password: string) => {
     try {
-      const response = await authService.login(email, password);
-      // Add missing fields with default values
-      const userWithDefaults: User = {
-        ...response.user,
-        bookmarks: [],
-        readingProgress: []
-      };
-      setUser(userWithDefaults);
-      setToken(response.token);
-      localStorage.setItem('token', response.token);
+      const user = await firebaseAuth.login(email, password);
+      setUser(user);
     } catch (error) {
       throw error;
     }
@@ -89,30 +50,25 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const register = async (name: string, email: string, password: string) => {
     try {
-      const response = await authService.register(name, email, password);
-      // Add missing fields with default values
-      const userWithDefaults: User = {
-        ...response.user,
-        bookmarks: [],
-        readingProgress: []
-      };
-      setUser(userWithDefaults);
-      setToken(response.token);
-      localStorage.setItem('token', response.token);
+      const user = await firebaseAuth.register(name, email, password);
+      setUser(user);
     } catch (error) {
       throw error;
     }
   };
 
-  const logout = () => {
-    setUser(null);
-    setToken(null);
-    localStorage.removeItem('token');
+  const logout = async () => {
+    try {
+      await firebaseAuth.logout();
+      setUser(null);
+    } catch (error) {
+      console.error('Logout error:', error);
+    }
   };
 
   const value = {
     user,
-    token,
+    token: null, // Firebase handles tokens internally
     login,
     register,
     logout,

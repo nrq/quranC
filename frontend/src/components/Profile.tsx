@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
-import { authService } from '../services/authService';
+import { firebaseUser } from '../services/firebaseUser';
 import { User, Settings, BookOpen, Bookmark, CheckCircle, Moon, Sun, Globe } from 'lucide-react';
 
 const Profile: React.FC = () => {

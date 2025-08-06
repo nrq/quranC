@@ -1,14 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
-import { quranService, SurahDetail as SurahDetailType } from '../services/quranService';
+import { firebaseQuran, Surah } from '../services/firebaseQuran';
 import { useAuth } from '../contexts/AuthContext';
-import { authService } from '../services/authService';
+import { firebaseUser } from '../services/firebaseUser';
 import { Bookmark, BookmarkPlus, CheckCircle, Circle, ArrowLeft, ArrowRight } from 'lucide-react';
 
 const SurahDetail: React.FC = () => {
   const { number } = useParams<{ number: string }>();
   const { user } = useAuth();
-  const [surah, setSurah] = useState<SurahDetailType | null>(null);
+  const [surah, setSurah] = useState<Surah | null>(null);
   const [loading, setLoading] = useState(true);
   const [bookmarks, setBookmarks] = useState<any[]>([]);
   const [readingProgress, setReadingProgress] = useState<any[]>([]);
@@ -19,13 +19,13 @@ const SurahDetail: React.FC = () => {
       if (!number) return;
       
       try {
-        const data = await quranService.getSurah(parseInt(number));
+        const data = await firebaseQuran.getSurah(parseInt(number));
         setSurah(data);
         
         if (user) {
           const [bookmarksData, progressData] = await Promise.all([
-            authService.getBookmarks(),
-            authService.getReadingProgress()
+            firebaseUser.getBookmarks(),
+            firebaseUser.getReadingProgress()
           ]);
           setBookmarks(bookmarksData);
           setReadingProgress(progressData);
@@ -59,12 +59,12 @@ const SurahDetail: React.FC = () => {
 
     try {
       if (isBookmarked(ayahNumber)) {
-        await authService.removeBookmark(parseInt(number!), ayahNumber);
+        await firebaseUser.removeBookmark(parseInt(number!), ayahNumber);
         setBookmarks(bookmarks.filter(bookmark => 
           !(bookmark.surah === parseInt(number!) && bookmark.ayah === ayahNumber)
         ));
       } else {
-        await authService.addBookmark(parseInt(number!), ayahNumber);
+        await firebaseUser.addBookmark(parseInt(number!), ayahNumber);
         setBookmarks([...bookmarks, {
           surah: parseInt(number!),
           ayah: ayahNumber,
@@ -81,7 +81,7 @@ const SurahDetail: React.FC = () => {
 
     try {
       const completed = !isCompleted(ayahNumber);
-      await authService.updateReadingProgress(parseInt(number!), ayahNumber, completed);
+      await firebaseUser.updateReadingProgress(parseInt(number!), ayahNumber, completed);
       
       if (completed) {
         setReadingProgress([...readingProgress, {

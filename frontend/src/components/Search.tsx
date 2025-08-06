@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { quranService, SearchResult } from '../services/quranService';
+import { firebaseQuran, SearchResult } from '../services/firebaseQuran';
 import { Search as SearchIcon, ArrowRight } from 'lucide-react';
 
 const Search: React.FC = () => {
@@ -17,7 +17,7 @@ const Search: React.FC = () => {
     setSearched(true);
 
     try {
-      const data = await quranService.searchQuran(query);
+      const data = await firebaseQuran.searchQuran(query);
       setResults(data);
     } catch (error) {
       console.error('Error searching Quran:', error);
